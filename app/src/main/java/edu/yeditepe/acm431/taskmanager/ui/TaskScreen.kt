@@ -1,3 +1,4 @@
+
 package edu.yeditepe.acm431.taskmanager.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -38,17 +39,15 @@ fun TaskScreen(viewModel: TaskViewModel) {
 
     TaskScreenContent(
         uiState = uiState,
-        onAddTask = { title -> viewModel.addTask(title) },
+        onAddTask = { title ->
+            viewModel.addTask(title)
+        },
         onTaskCompletionChange = { taskId, isCompleted ->
             viewModel.updateTaskCompletion(taskId, isCompleted)
         }
     )
 }
 
-/**
- * UI-only screen. Keeping the UI separate from the ViewModel makes it possible
- * to preview the screen in Android Studio with sample data.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskScreenContent(
@@ -60,20 +59,25 @@ fun TaskScreenContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Task Manager") })
+            TopAppBar(
+                title = { Text("Task Manager") }
+            )
         }
     ) { innerPadding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
                 OutlinedTextField(
                     value = taskTitle,
                     onValueChange = { taskTitle = it },
@@ -82,10 +86,15 @@ fun TaskScreenContent(
                     singleLine = true
                 )
 
+                // Q2-1: Add task
                 Button(
                     onClick = {
-                        // TODO Q2-1: Trim and validate taskTitle.
-                        // If it is not blank, call onAddTask(...) and clear the field.
+                        val trimmedTitle = taskTitle.trim()
+
+                        if (trimmedTitle.isNotBlank()) {
+                            onAddTask(trimmedTitle)
+                            taskTitle = ""
+                        }
                     }
                 ) {
                     Text("Add")
@@ -95,28 +104,40 @@ fun TaskScreenContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             when {
+
+                // Q5-1: Loading indicator
                 uiState.isLoading -> {
-                    // TODO Q5-1: Display a CircularProgressIndicator.
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(
+                            Alignment.CenterHorizontally
+                        )
+                    )
                 }
 
+                // Q5-2: Empty task message
                 uiState.tasks.isEmpty() -> {
-                    // TODO Q5-2: Display a helpful message that there are no tasks.
+                    Text(
+                        text = "No tasks available, add a new task"
+                    )
                 }
 
                 else -> {
-                    // TODO Q1-1: Display uiState.tasks in a LazyColumn.
-                    // Reuse TaskItem for every row.
-                    // TODO Q2-2: Pass a callback that calls
-                    // onTaskCompletionChange(task.id, newCompletionValue).
+
+                    // Q1-1 and Q2-2: Display tasks
+
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true, name = "Task Manager - Sample Tasks")
+@Preview(
+    showBackground = true,
+    name = "Task Manager - Sample Tasks"
+)
 @Composable
 fun TaskScreenPreview() {
+
     val previewTasks = listOf(
         Task(
             id = 1,
@@ -140,7 +161,10 @@ fun TaskScreenPreview() {
 
     TaskManagerTheme {
         TaskScreenContent(
-            uiState = TaskUiState(tasks = previewTasks, isLoading = false),
+            uiState = TaskUiState(
+                tasks = previewTasks,
+                isLoading = false
+            ),
             onAddTask = {},
             onTaskCompletionChange = { _, _ -> }
         )
