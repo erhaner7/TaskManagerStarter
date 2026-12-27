@@ -1,3 +1,4 @@
+
 package edu.yeditepe.acm431.taskmanager.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -20,31 +21,19 @@ class TaskViewModel : ViewModel() {
         observeTasks()
     }
 
-    /**
-     * Q4 – Observe repository updates and publish them to the UI.
-     */
-    private fun observeTasks() {
+    // Q4-2: Observe repository updates
+
+    // Q3-3: Add a task
+    fun addTask(title: String) {
         viewModelScope.launch {
-            // TODO Q4-2: Collect repository.observeTasks().
-            // For each emitted list, update _uiState.tasks and set isLoading = false.
-            // The UI should receive every subsequent repository update.
-            _uiState.update { current -> current.copy(isLoading = false) }
+            repository.addTask(title)
         }
     }
 
-    /**
-     * Q3 – Add a task through the repository.
-     */
-    fun addTask(title: String) {
-        // TODO Q3-3: Launch a coroutine in viewModelScope.
-        // Call repository.addTask(title) inside that coroutine.
-    }
-
-    /**
-     * Q3 – Update a task's completion status through the repository.
-     */
+    // Q3-4: Update task completion
     fun updateTaskCompletion(taskId: Int, isCompleted: Boolean) {
-        // TODO Q3-4: Launch a coroutine in viewModelScope.
-        // Call repository.updateTaskCompletion(taskId, isCompleted).
+        viewModelScope.launch {
+            repository.updateTaskCompletion(taskId, isCompleted)
+        }
     }
 }
